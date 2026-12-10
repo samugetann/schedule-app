@@ -6,6 +6,7 @@ import { store } from './store.js';
 import { esc, catOf, iconFor } from './util.js';
 import { openTaskSheet, toggleTaskDone, getLaterTasks, placeTask } from './tasks.js';
 import { showActionMenu } from './menu.js';
+import { routinesForDate, toggleRoutineDone, openRoutineSheet } from './routines.js';
 import { initBlockDrag } from './drag.js';
 import { initLater } from './later.js';
 
@@ -35,7 +36,12 @@ function itemsFor(dateStr) {
         duration_min: s.duration_min, done: t.status === 'done', source: 'manual', priority: t.priority };
     })
     .filter(Boolean);
-  return [...dummyItems(dateStr).filter((i) => i.source === 'calendar'), ...mine];
+  // 時間帯のあるルーティンは自動でタイムラインに出す（時間帯がないものはルーティン画面のチェックリストだけ）
+  const routines = routinesForDate(dateStr)
+    .filter((r) => r.time)
+    .map((r) => ({ id: `rt_${r.id}`, routine_id: r.id, title: r.name, category: r.category,
+      start: `${dateStr}T${r.time}`, duration_min: r.duration_min || CONFIG.defaultDurationMin, done: r.done, source: 'routine' }));
+  return [...dummyItems(dateStr).filter((i) => i.source === 'calendar'), ...routines, ...mine];
 }
 
 // ---------- 状態 ----------
@@ -164,6 +170,7 @@ function renderTimeline() {
       `width:calc((100% - var(--label-w)) / ${it._cols} - 4px);--cat:${cat.color}`;
     const prio = it.priority ? `<span class="prio prio-${it.priority}"></span>` : '';
     if (it.task_id) { el.dataset.taskId = it.task_id; el.dataset.schId = it.id; }
+    if (it.routine_id) el.dataset.routineId = it.routine_id; // ルーティンはドラッグ対象外（時間帯はルーティン側で編集）
     el.innerHTML =
       `<button class="check" data-act="toggle" aria-label="完了の切り替え">${it.done ? '✓' : ''}</button>` +
       `<div class="block-body"><div class="block-title">${iconFor(it.title)} ${esc(it.title)}${prio}</div>` +
@@ -202,9 +209,16 @@ function renderAll() {
 timelineEl.addEventListener('click', (e) => {
   const slot = e.target.closest('.free-slot');
   if (slot) return suggestForSlot(Number(slot.dataset.s), Number(slot.dataset.e));
-  const id = e.target.closest('.block')?.dataset.taskId;
+  const block = e.target.closest('.block');
+  const toggle = e.target.closest('[data-act="toggle"]');
+  if (block?.dataset.routineId) {
+    if (toggle) toggleRoutineDone(block.dataset.routineId, selected);
+    else openRoutineSheet(block.dataset.routineId);
+    return;
+  }
+  const id = block?.dataset.taskId;
   if (!id) return; // カレンダーの予定は編集できない
-  if (e.target.closest('[data-act="toggle"]')) toggleTaskDone(id);
+  if (toggle) toggleTaskDone(id);
   else openTaskSheet(id);
 });
 

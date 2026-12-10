@@ -257,3 +257,19 @@ body[data-tab="today"] #screen-today { padding-bottom: 140px; }
 .menu-item { display: block; width: 100%; border: 0; border-radius: 12px; margin-bottom: 6px; padding: 14px; background: var(--card); color: var(--text); font-size: 16px; cursor: pointer; }
 .menu-item.cancel { color: var(--accent); font-weight: 600; margin-top: 6px; }
 .menu-item.danger-text { color: #ff3b30; }
+
+/* ---------- ステップ5：ルーティン・メモ ---------- */
+.section-title { font-size: 14px; color: var(--sub); font-weight: 600; margin: 16px 0 8px; }
+.streak { font-size: 12px; color: #ff9500; font-weight: 600; white-space: nowrap; }
+.rt-row { background: var(--card); border-radius: 14px; padding: 12px; margin-bottom: 8px; border-left: 5px solid var(--cat); cursor: pointer; }
+.rt-row .task-meta { margin: 2px 0 0; }
+.rt-row.inactive { opacity: .5; }
+.days { display: flex; gap: 6px; }
+.day-chip { flex: 1; position: relative; }
+.day-chip input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.day-chip span { display: block; text-align: center; padding: 10px 0; border-radius: 10px; background: var(--card); color: var(--text); font-size: 14px; }
+.day-chip input:checked + span { background: var(--accent); color: #fff; font-weight: 600; }
+.memo { background: var(--card); border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; cursor: pointer; }
+.memo-body { white-space: pre-wrap; word-break: break-word; font-size: 15px; line-height: 1.5; }
+.memo-task { margin-top: 8px; font-size: 12px; color: var(--accent); }
+[hidden] { display: none !important; }

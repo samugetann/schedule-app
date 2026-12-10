@@ -3,6 +3,9 @@
 import { CONFIG } from './config.js';
 import { initToday } from './timeline.js';
 import { initTasks, openTaskSheet } from './tasks.js';
+import { initRoutines, openRoutineSheet } from './routines.js';
+import { initMemos, openMemoSheet } from './memos.js';
+import { showActionMenu } from './menu.js';
 
 const tabbar = document.getElementById('tabbar');
 const screens = document.querySelectorAll('.screen');
@@ -50,8 +53,19 @@ showTab(CONFIG.tabs.some((t) => t.id === last) ? last : 'today');
 initToday();
 
 initTasks();
+initRoutines();
+initMemos();
 
-// 右下の「＋」ボタン：いまはタスク追加（ルーティン・メモはステップ5で選べるようにする）
+// 右下の「＋」ボタン：開いているタブが タスク／ルーティン／メモ ならそれを直接追加、
+// それ以外のタブでは何を追加するか選ぶメニューを出す
 document.getElementById('fab').addEventListener('click', () => {
-  openTaskSheet(null);
+  const tab = document.body.dataset.tab;
+  if (tab === 'tasks') return openTaskSheet(null);
+  if (tab === 'routines') return openRoutineSheet(null);
+  if (tab === 'memos') return openMemoSheet(null);
+  showActionMenu('追加', [
+    { label: '📝 タスク', run: () => openTaskSheet(null) },
+    { label: '🔁 ルーティン', run: () => openRoutineSheet(null) },
+    { label: '📓 メモ', run: () => openMemoSheet(null) },
+  ]);
 });
