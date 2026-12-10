@@ -6,7 +6,7 @@
 // GAS など別ドメインへの通信は一切さわらない（データのキャッシュは localStorage 側で行う）。
 
 // ファイル構成を大きく変えたときは、この数字を上げると古いキャッシュが消える
-const CACHE = 'schedule-app-v1';
+const CACHE = 'schedule-app-v2';
 
 // 最初に保存しておくファイル（アプリ本体）。新しいファイルを追加したらここにも足す
 const APP_SHELL = [
@@ -50,8 +50,10 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
 
+  // cache: 'no-cache' ＝ ブラウザ自身の一時保存を使わず、毎回サーバーに「更新されていないか」を確認する。
+  // これがないと、ファイルごとに古さがバラバラになり、新旧のコードが混ざって画面が真っ白になることがある
   event.respondWith(
-    fetch(req)
+    fetch(new Request(req.url, { cache: 'no-cache', credentials: 'same-origin' }))
       .then((res) => {
         if (res.ok) {
           const copy = res.clone();
