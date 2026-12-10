@@ -273,3 +273,61 @@ body[data-tab="today"] #screen-today { padding-bottom: 140px; }
 .memo-body { white-space: pre-wrap; word-break: break-word; font-size: 15px; line-height: 1.5; }
 .memo-task { margin-top: 8px; font-size: 12px; color: var(--accent); }
 [hidden] { display: none !important; }
+
+/* ---------- ステップ6：週・月 ---------- */
+.cal-nav { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.cal-range { flex: 1; text-align: center; font-weight: 600; }
+.week-day { background: var(--card); border-radius: 14px; padding: 10px 12px; margin-bottom: 8px; display: flex; gap: 12px; cursor: pointer; }
+.week-day.is-today { outline: 2px solid var(--accent); }
+.week-head { width: 44px; flex: none; display: flex; flex-direction: column; align-items: center; }
+.week-head span { font-size: 12px; color: var(--sub); }
+.week-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; justify-content: center; }
+.week-entry { display: flex; gap: 8px; font-size: 13px; padding-left: 8px; border-left: 4px solid var(--cat); }
+.week-entry.done .we-title { text-decoration: line-through; color: var(--sub); }
+.we-time { color: var(--sub); flex: none; }
+.we-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.we-none { color: var(--sub); font-size: 13px; }
+
+.month-title { font-size: 16px; margin: 20px 0 8px; }
+.month-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.mg-dow { text-align: center; font-size: 11px; color: var(--sub); }
+.mg-day { border: 0; background: var(--card); border-radius: 10px; min-height: 52px; padding: 4px; color: var(--text); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.mg-day.is-today { outline: 2px solid var(--accent); }
+.mg-num { font-size: 13px; font-weight: 600; }
+.mg-dots { display: flex; flex-wrap: wrap; gap: 2px; justify-content: center; }
+.mg-dots i { width: 6px; height: 6px; border-radius: 50%; }
+
+.outlook { background: var(--card); border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; }
+.outlook-label { font-size: 12px; color: var(--sub); margin-bottom: 4px; }
+.outlook-summary { font-size: 14px; line-height: 1.5; }
+.outlook ul { margin: 8px 0 0; padding-left: 18px; font-size: 13px; }
+.history-row { display: flex; gap: 8px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.h-type { flex: none; background: var(--line); border-radius: 6px; padding: 1px 6px; font-size: 11px; }
+.h-main { flex: 1; min-width: 0; }
+.h-status { flex: none; color: var(--sub); font-size: 11px; }
+
+/* ---------- 週・月の調整（ツールバー固定・月のマス・詳細パネル） ---------- */
+/* 画面の一番上に固定。.screen の上余白 16px の分だけ上に出して、スクロールしても隠れないようにする */
+#cal-toolbar { position: sticky; top: -16px; z-index: 10; margin: -16px 0 4px; padding: 16px 0 6px; background: var(--bg); }
+#cal-toolbar .seg { margin-bottom: 6px; }
+#cal-toolbar .cal-nav { margin-bottom: 0; }
+.week-entry.rt .we-title { color: var(--sub); }
+
+.month-grid { margin-top: 4px; }
+.mg-day { align-items: stretch; text-align: left; min-height: 86px; padding: 3px; gap: 2px; overflow: hidden; }
+.mg-day.is-selected { background: color-mix(in srgb, var(--accent) 14%, var(--card)); }
+.mg-num { font-size: 12px; text-align: center; }
+.mg-line { display: block; font-size: 9px; line-height: 1.3; padding: 0 2px; border-left: 3px solid var(--cat); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mg-line.done { text-decoration: line-through; color: var(--sub); }
+.mg-more { font-size: 9px; color: var(--sub); text-align: center; }
+.mg-rt { font-size: 9px; color: var(--sub); text-align: center; margin-top: auto; }
+.mg-rt.all { color: #34c759; font-weight: 700; }
+
+.day-detail { background: var(--card); border-radius: 14px; padding: 12px 14px; margin-top: 12px; }
+.dd-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.dd-hint { margin-top: 12px; text-align: center; }
+.dd-sec { font-size: 12px; color: var(--sub); margin: 10px 0 4px; }
+.dd-row { display: flex; gap: 8px; align-items: baseline; font-size: 14px; padding: 4px 0 4px 8px; border-left: 4px solid var(--cat); margin-bottom: 4px; }
+.dd-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dd-tag { flex: none; font-size: 12px; color: var(--sub); }
+.dd-row.done .dd-tag { color: #34c759; font-weight: 600; }

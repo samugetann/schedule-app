@@ -27,7 +27,7 @@ const durText = (min) => {
 
 // その日に表示する予定：登録したタスク（schedule シート）＋カレンダー由来のダミー
 // ※カレンダー由来のダミーはステップ9で本物の Google カレンダーに置き換える
-function itemsFor(dateStr) {
+export function itemsFor(dateStr) {
   const mine = store.list('schedule')
     .filter((s) => s.date === dateStr && s.kind === 'task')
     .map((s) => {
@@ -201,6 +201,14 @@ function scrollToNow() {
 function renderAll() {
   renderStrip();
   renderTimeline();
+}
+
+// 週・月画面から日付を指定して開くとき用
+export function selectDate(dateStr) {
+  selected = dateStr;
+  weekStart = startOfWeek(parseDate(dateStr));
+  renderAll();
+  if (dateStr === today) scrollToNow(); else scrollEl.scrollTop = 0;
 }
 
 // ---------- 起動 ----------

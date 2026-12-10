@@ -2,7 +2,7 @@
 
 import { CONFIG } from './config.js';
 import { store, newId } from './store.js';
-import { esc, pad, catOf, iconFor } from './util.js';
+import { esc, pad, nowStr, catOf, iconFor } from './util.js';
 import { openSheet } from './sheet.js';
 
 const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
@@ -34,7 +34,8 @@ export function toggleRoutineDone(rid, date) {
 
 // その日のルーティン（有効なものだけ）。done 付き
 export function routinesForDate(date) {
-  return store.list('routines').filter((r) => r.active && isDue(r, date)).map((r) => ({ ...r, done: isDone(r.id, date) }));
+  // 作成日より前の日には出さない（作る前の日が「未達成」に見えないように）。created_at がない古いデータは常に出す
+  return store.list('routines').filter((r) => r.active && isDue(r, date) && (!r.created_at || date >= r.created_at.slice(0, 10))).map((r) => ({ ...r, done: isDone(r.id, date) }));
 }
 
 // 連続で達成している回数。実施日でない日は飛ばす。今日がまだ未完了なら昨日までを数える
@@ -139,7 +140,7 @@ export function openRoutineSheet(id = null) {
         active: sh.$('#r-active').checked,
       };
       if (r) store.update('routines', r.id, row);
-      else store.add('routines', { id: newId('routine'), ...row });
+      else store.add('routines', { id: newId('routine'), ...row, created_at: nowStr() });
     },
   });
 

@@ -1,7 +1,8 @@
 // 起動とタブ切り替え
 
 import { CONFIG } from './config.js';
-import { initToday } from './timeline.js';
+import { initToday, selectDate } from './timeline.js';
+import { initCalendar } from './calendar.js';
 import { initTasks, openTaskSheet } from './tasks.js';
 import { initRoutines, openRoutineSheet } from './routines.js';
 import { initMemos, openMemoSheet } from './memos.js';
@@ -29,7 +30,14 @@ function showTab(id) {
   try {
     localStorage.setItem('schedule-app-last-tab', id);
   } catch (e) {}
+  document.dispatchEvent(new CustomEvent('tab-shown', { detail: id }));
 }
+
+// 週・月画面で日付をタップしたら、「今日」タブでその日を開く
+document.addEventListener('goto-day', (e) => {
+  showTab('today');
+  selectDate(e.detail);
+});
 
 tabbar.addEventListener('click', (e) => {
   const btn = e.target.closest('.tab');
@@ -55,6 +63,7 @@ initToday();
 initTasks();
 initRoutines();
 initMemos();
+initCalendar();
 
 // 右下の「＋」ボタン：開いているタブが タスク／ルーティン／メモ ならそれを直接追加、
 // それ以外のタブでは何を追加するか選ぶメニューを出す
