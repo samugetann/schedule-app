@@ -29,12 +29,16 @@ function load() {
   return emptyData();
 }
 
+// データが変わったときに呼ばれる関数（画面の再描画用）
+const listeners = [];
+
 function save() {
   try {
     localStorage.setItem(CONFIG.storageKey, JSON.stringify(data));
   } catch (e) {
     console.warn('データの保存に失敗しました', e);
   }
+  listeners.forEach((fn) => fn());
 }
 
 // 一意なIDを作る（例：task_lq3k9x2a）
@@ -46,6 +50,14 @@ export const store = {
   // シート全体を取得
   list(sheet) {
     return data[sheet] ?? [];
+  },
+  // データ変更の通知を受け取る
+  subscribe(fn) {
+    listeners.push(fn);
+  },
+  // id で1件取得
+  get(sheet, id) {
+    return data[sheet].find((r) => r.id === id);
   },
   // 1件追加
   add(sheet, row) {

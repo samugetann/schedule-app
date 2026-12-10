@@ -2,6 +2,9 @@
 
 import { CONFIG } from './config.js';
 import { dummyItems } from './dummy.js';
+import { store } from './store.js';
+import { esc, catOf, iconFor } from './util.js';
+import { openTaskSheet, toggleTaskDone } from './tasks.js';
 
 const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
 
@@ -18,9 +21,19 @@ const durText = (min) => {
   return (h ? `${h}時間` : '') + (m ? `${m}分` : '');
 };
 
-const catOf = (id) => CONFIG.categories.find((c) => c.id === id) ?? CONFIG.categories[0];
-const iconFor = (title) =>
-  (CONFIG.iconRules.find((r) => title.includes(r.keyword)) ?? { icon: CONFIG.defaultIcon }).icon;
+// その日に表示する予定：登録したタスク（schedule シート）＋カレンダー由来のダミー
+// ※カレンダー由来のダミーはステップ9で本物の Google カレンダーに置き換える
+function itemsFor(dateStr) {
+  const mine = store.list('schedule')
+    .filter((s) => s.date === dateStr && s.kind === 'task')
+    .map((s) => {
+      const t = store.get('tasks', s.ref_id);
+      return t && { id: s.id, task_id: t.id, title: t.title, category: t.category, start: s.start,
+        duration_min: s.duration_min, done: t.status === 'done', source: 'manual', priority: t.priority };
+    })
+    .filter(Boolean);
+  return [...dummyItems(dateStr).filter((i) => i.source === 'calendar'), ...mine];
+}
 
 // ---------- 状態 ----------
 const today = fmtDate(new Date());
@@ -124,7 +137,7 @@ function renderTimeline() {
   }
 
   // 表示範囲に収まるよう切り詰めた予定
-  const items = dummyItems(selected)
+  const items = itemsFor(selected)
     .map((i) => ({ ...i, _s: Math.max(minutesOf(i.start), dayStartMin()), _e: Math.min(minutesOf(i.start) + i.duration_min, dayEndMin()) }))
     .filter((i) => i._e > i._s);
   layoutColumns(items);
@@ -147,9 +160,10 @@ function renderTimeline() {
       `left:calc(var(--label-w) + (100% - var(--label-w)) * ${it._col / it._cols});` +
       `width:calc((100% - var(--label-w)) / ${it._cols} - 4px);--cat:${cat.color}`;
     const prio = it.priority ? `<span class="prio prio-${it.priority}"></span>` : '';
+    if (it.task_id) el.dataset.taskId = it.task_id;
     el.innerHTML =
-      `<span class="check" aria-hidden="true">${it.done ? '✓' : ''}</span>` +
-      `<div class="block-body"><div class="block-title">${iconFor(it.title)} ${it.title}${prio}</div>` +
+      `<button class="check" data-act="toggle" aria-label="完了の切り替え">${it.done ? '✓' : ''}</button>` +
+      `<div class="block-body"><div class="block-title">${iconFor(it.title)} ${esc(it.title)}${prio}</div>` +
       `<div class="block-time">${hm(minutesOf(it.start))}–${hm(minutesOf(it.start) + it.duration_min)}</div></div>`;
     timelineEl.appendChild(el);
   }
@@ -179,7 +193,16 @@ function renderAll() {
 }
 
 // ---------- 起動 ----------
+// ブロックのタップ：チェックなら完了の切り替えだけ、それ以外はタスク詳細を開く
+timelineEl.addEventListener('click', (e) => {
+  const id = e.target.closest('.block')?.dataset.taskId;
+  if (!id) return; // カレンダーの予定は編集できない
+  if (e.target.closest('[data-act="toggle"]')) toggleTaskDone(id);
+  else openTaskSheet(id);
+});
+
 export function initToday() {
+  store.subscribe(renderTimeline);
   renderAll();
   scrollToNow();
   setInterval(renderNowBar, 60 * 1000); // 1分ごとにNowバーを動かす

@@ -2,6 +2,7 @@
 
 import { CONFIG } from './config.js';
 import { initToday } from './timeline.js';
+import { initTasks, openTaskSheet } from './tasks.js';
 
 const tabbar = document.getElementById('tabbar');
 const screens = document.querySelectorAll('.screen');
@@ -47,7 +48,9 @@ showTab(CONFIG.tabs.some((t) => t.id === last) ? last : 'today');
 // 「今日」画面を描画（画面が表示された後でないと自動スクロールできないので、タブ復元の後に呼ぶ）
 initToday();
 
-// 右下の「＋」ボタン（追加フォームはステップ3以降で作る）
+initTasks();
+
+// 右下の「＋」ボタン：いまはタスク追加（ルーティン・メモはステップ5で選べるようにする）
 document.getElementById('fab').addEventListener('click', () => {
-  alert('追加機能はステップ3以降で作ります');
+  openTaskSheet(null);
 });
