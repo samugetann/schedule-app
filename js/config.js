@@ -15,6 +15,12 @@ export const CONFIG = {
   freeSlotMinMinutes: 30,
   showFreeSlots: true,
 
+  // 長押しと判定するまでの時間（ミリ秒）
+  longPressMs: 450,
+
+  // ドラッグ中、画面の上下端からこの距離（px）以内に指があると自動でスクロールする
+  autoScrollEdgePx: 70,
+
   // 1時間あたりの高さ（px）。ブロックの高さはこれに比例する
   hourHeightPx: 64,
 

@@ -2,7 +2,7 @@
 
 import { CONFIG } from './config.js';
 import { store, newId } from './store.js';
-import { esc, nowStr, catOf, iconFor, PRIORITY_LABEL } from './util.js';
+import { esc, pad, nowStr, catOf, iconFor, PRIORITY_LABEL } from './util.js';
 
 // ---------- データの小道具 ----------
 const subtasksOf = (taskId) =>
@@ -30,6 +30,33 @@ const SORTERS = {
   created: (a, b) => b.created_at.localeCompare(a.created_at),
 };
 const fmtDeadline = (s) => (s ? `${Number(s.slice(5, 7))}/${Number(s.slice(8, 10))} ${s.slice(11)}` : '');
+
+// Later = 未完了で、タイムラインに置いていないタスク
+export function getLaterTasks() {
+  const placed = new Set(store.list('schedule').filter((s) => s.kind === 'task').map((s) => s.ref_id));
+  return store.list('tasks').filter((t) => t.status === 'todo' && !placed.has(t.id)).sort(SORTERS.deadline);
+}
+
+// タスクをタイムラインに置く（すでにあれば位置を更新）。startMin はその日の0時からの分
+export function placeTask(taskId, date, startMin, durationMin) {
+  const start = `${date}T${pad(Math.floor(startMin / 60))}:${pad(startMin % 60)}`;
+  const row = { date, kind: 'task', ref_id: taskId, start, duration_min: durationMin, source: 'manual' };
+  const old = store.list('schedule').find((s) => s.kind === 'task' && s.ref_id === taskId);
+  if (old) store.update('schedule', old.id, row);
+  else store.add('schedule', { id: newId('sch'), ...row });
+}
+
+// タイムラインから外して Later に戻す
+export function unplaceTask(taskId) {
+  store.list('schedule').filter((s) => s.ref_id === taskId).forEach((s) => store.remove('schedule', s.id));
+}
+
+// タスクと、それに紐づくサブタスク・配置をまとめて削除
+export function deleteTask(id) {
+  subtasksOf(id).forEach((s) => store.remove('subtasks', s.id));
+  unplaceTask(id);
+  store.remove('tasks', id);
+}
 
 // ---------- 一覧画面 ----------
 const view = { status: 'todo', category: 'all', sort: 'deadline' };
@@ -226,9 +253,7 @@ export function openTaskSheet(taskId = null, defaults = {}) {
 
   function remove() {
     if (!confirm('このタスクを削除しますか？')) return;
-    subtasksOf(task.id).forEach((s) => store.remove('subtasks', s.id));
-    store.list('schedule').filter((s) => s.ref_id === task.id).forEach((s) => store.remove('schedule', s.id));
-    store.remove('tasks', task.id);
+    deleteTask(task.id);
     close();
   }
 

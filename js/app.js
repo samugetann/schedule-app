@@ -18,6 +18,7 @@ tabbar.innerHTML = CONFIG.tabs
 
 // 指定タブの画面だけを表示する
 function showTab(id) {
+  document.body.dataset.tab = id; // CSS から「今日タブのときだけ Later を出す」などに使う
   screens.forEach((s) => s.classList.toggle('active', s.id === `screen-${id}`));
   tabbar.querySelectorAll('.tab').forEach((b) =>
     b.classList.toggle('active', b.dataset.tab === id)
