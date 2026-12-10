@@ -78,3 +78,10 @@ document.getElementById('fab').addEventListener('click', () => {
     { label: '📓 メモ', run: () => openMemoSheet(null) },
   ]);
 });
+
+// Service Worker を登録（オフライン表示用）。https または localhost でのみ動く
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch((e) => console.warn('Service Worker の登録に失敗しました', e));
+  });
+}
