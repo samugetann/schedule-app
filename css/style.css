@@ -331,3 +331,26 @@ body[data-tab="today"] #screen-today { padding-bottom: 140px; }
 .dd-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dd-tag { flex: none; font-size: 12px; color: var(--sub); }
 .dd-row.done .dd-tag { color: #34c759; font-weight: 600; }
+
+/* ---------- ルーティンの月の達成状況（マス埋め） ---------- */
+.rg-total { background: var(--card); border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; }
+.rg-total > div:first-child { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+.rg-total > div:first-child span { color: var(--sub); }
+.rg-total .bar i { background: var(--accent); }
+.rg-total-pct { display: block; text-align: right; font-size: 22px; margin-top: 4px; }
+.rg-card { display: flex; gap: 12px; align-items: flex-start; background: var(--card); border-radius: 14px; padding: 12px; margin-bottom: 8px; border-left: 5px solid var(--cat); }
+.rg-main { flex: 1; min-width: 0; }
+.rg-grid { display: grid; grid-template-columns: repeat(7, 24px); gap: 3px; margin-top: 8px; }
+.rg-grid > b { font-size: 9px; font-weight: 400; color: var(--sub); text-align: center; }
+.rg-cell { width: 24px; height: 24px; border: 2px solid transparent; border-radius: 6px; padding: 0; font-size: 10px; line-height: 20px; text-align: center; display: inline-block; box-sizing: border-box; }
+.rg-cell.off { color: var(--line); }
+.rg-cell.future { background: var(--bg); color: var(--sub); }
+.rg-cell.done { background: var(--cat); color: #fff; font-weight: 700; }
+.rg-cell.missed { background: color-mix(in srgb, #ff3b30 16%, var(--card)); color: var(--sub); }
+.rg-cell.pending { border-color: var(--cat); background: none; color: var(--text); font-weight: 700; }
+button.rg-cell { cursor: pointer; }
+.rg-rate { text-align: right; flex: none; display: flex; flex-direction: column; }
+.rg-pct { font-size: 26px; font-weight: 700; color: var(--cat); }
+.rg-count { font-size: 12px; color: var(--sub); }
+.rg-legend { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--sub); flex-wrap: wrap; margin-bottom: 8px; }
+.rg-legend .rg-cell { width: 14px; height: 14px; border-radius: 4px; }

@@ -32,10 +32,13 @@ export function toggleRoutineDone(rid, date) {
   else store.add('routine_log', { id, date, routine_id: rid, done: true });
 }
 
+// その日に実施する予定のルーティンか（曜日に加えて、有効かどうかと作成日も見る）
+// 作成日より前の日には出さない（作る前の日が「未達成」に見えないように）。created_at がない古いデータは常に出す
+const dueOn = (r, date) => r.active && isDue(r, date) && (!r.created_at || date >= r.created_at.slice(0, 10));
+
 // その日のルーティン（有効なものだけ）。done 付き
 export function routinesForDate(date) {
-  // 作成日より前の日には出さない（作る前の日が「未達成」に見えないように）。created_at がない古いデータは常に出す
-  return store.list('routines').filter((r) => r.active && isDue(r, date) && (!r.created_at || date >= r.created_at.slice(0, 10))).map((r) => ({ ...r, done: isDone(r.id, date) }));
+  return store.list('routines').filter((r) => dueOn(r, date)).map((r) => ({ ...r, done: isDone(r.id, date) }));
 }
 
 // 連続で達成している回数。実施日でない日は飛ばす。今日がまだ未完了なら昨日までを数える
@@ -56,9 +59,72 @@ const repeatText = (r) =>
 
 // ---------- 画面 ----------
 const todayEl = document.getElementById('routine-today');
+const monthEl = document.getElementById('routine-month');
 const allEl = document.getElementById('routine-all');
 
+// ---------- 月の達成状況（マス埋め） ----------
+let monthFirst = (() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); })();
+
+function renderMonthGrid() {
+  const y = monthFirst.getFullYear(), mo = monthFirst.getMonth();
+  const days = new Date(y, mo + 1, 0).getDate();
+  const todayStr = fmt(new Date());
+  let totalDue = 0, totalDone = 0;
+
+  const cards = store.list('routines').filter((r) => r.active).map((r) => {
+    let due = 0, done = 0, cells = '<i></i>'.repeat(monthFirst.getDay()); // 1日の曜日までの空きマス
+    for (let d = 1; d <= days; d++) {
+      const s = fmt(new Date(y, mo, d));
+      const planned = dueOn(r, s), did = isDone(r.id, s);
+      if (planned && s <= todayStr) { due++; if (did) done++; }
+      // done=達成 / missed=過ぎたのに未達成 / pending=今日の未達成 / future=これから / off=実施日ではない
+      const state = !planned ? 'off' : did ? 'done' : s > todayStr ? 'future' : s === todayStr ? 'pending' : 'missed';
+      cells += state === 'off' || state === 'future'
+        ? `<span class="rg-cell ${state}">${d}</span>`
+        : `<button class="rg-cell ${state}" data-rid="${r.id}" data-date="${s}" aria-label="${mo + 1}月${d}日">${d}</button>`;
+    }
+    totalDue += due; totalDone += done;
+    const rate = due ? Math.round((done / due) * 100) : null;
+    return `<div class="rg-card" style="--cat:${catOf(r.category).color}">
+      <div class="rg-main">
+        <div class="task-title">${iconFor(r.name)} ${esc(r.name)}</div>
+        <div class="rg-grid">${WEEKDAYS.map((w) => `<b>${w}</b>`).join('')}${cells}</div>
+      </div>
+      <div class="rg-rate"><span class="rg-pct">${rate === null ? '—' : rate + '%'}</span><span class="rg-count">${done}/${due}</span></div>
+    </div>`;
+  });
+
+  const total = totalDue ? Math.round((totalDone / totalDue) * 100) : null;
+  monthEl.innerHTML = `
+    <h2 class="section-title">月の達成状況</h2>
+    <div class="cal-nav">
+      <button class="chip" data-rnav="-1" aria-label="前の月">‹</button>
+      <span class="cal-range">${y}年${mo + 1}月</span>
+      <button class="chip" data-rnav="1" aria-label="次の月">›</button>
+      <button class="chip" data-rnav="today">今月</button>
+    </div>
+    ${cards.length ? `<div class="rg-total"><div><b>全体の達成率</b><span>${totalDone}/${totalDue}</span></div>
+        <div class="bar"><i style="width:${total ?? 0}%"></i></div><b class="rg-total-pct">${total === null ? '—' : total + '%'}</b></div>${cards.join('')}
+        <div class="rg-legend"><span class="rg-cell done" style="--cat:var(--accent)"></span>達成 <span class="rg-cell missed"></span>未達成 <span class="rg-cell pending" style="--cat:var(--accent)"></span>今日 ・マスをタップで達成を切り替え</div>`
+      : '<div class="placeholder">ルーティンを追加すると、ここに達成状況が出ます</div>'}`;
+}
+
+monthEl.addEventListener('click', (e) => {
+  const nav = e.target.closest('[data-rnav]');
+  if (nav) {
+    const t = new Date();
+    monthFirst = nav.dataset.rnav === 'today'
+      ? new Date(t.getFullYear(), t.getMonth(), 1)
+      : new Date(monthFirst.getFullYear(), monthFirst.getMonth() + Number(nav.dataset.rnav), 1);
+    return renderMonthGrid();
+  }
+  // 過ぎた日のマスをタップして、記録し忘れた達成を付けたり外したりできる
+  const cell = e.target.closest('.rg-cell[data-rid]');
+  if (cell) toggleRoutineDone(cell.dataset.rid, cell.dataset.date);
+});
+
 function render() {
+  renderMonthGrid();
   const today = fmt(new Date());
   const due = routinesForDate(today);
   const all = store.list('routines');
