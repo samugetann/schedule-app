@@ -3,6 +3,8 @@
 import { CONFIG } from './config.js';
 import { initToday, selectDate } from './timeline.js';
 import { initCalendar } from './calendar.js';
+import { store } from './store.js';
+import './settings.js';
 import { initTasks, openTaskSheet } from './tasks.js';
 import { initRoutines, openRoutineSheet } from './routines.js';
 import { initMemos, openMemoSheet } from './memos.js';
@@ -64,6 +66,7 @@ initTasks();
 initRoutines();
 initMemos();
 initCalendar();
+store.startSync(); // GAS につないでいれば、最新データとカレンダーの予定を取り込む
 
 // 右下の「＋」ボタン：開いているタブが タスク／ルーティン／メモ ならそれを直接追加、
 // それ以外のタブでは何を追加するか選ぶメニューを出す

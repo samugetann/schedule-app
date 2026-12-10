@@ -364,3 +364,12 @@ button.rg-cell { cursor: pointer; }
 /* 月表示：メモは点線の枠で予定と区別 */
 .mg-line.memo { border-left-style: dashed; color: var(--sub); }
 .memo-row { cursor: pointer; }
+
+/* ---------- ステップ9：同期の設定・終日の予定 ---------- */
+#allday { display: flex; flex-wrap: wrap; gap: 6px; }
+#allday:not(:empty) { margin-bottom: 8px; }
+.allday-chip { font-size: 12px; padding: 3px 10px; border-radius: 10px; background: color-mix(in srgb, var(--cat) 20%, var(--card)); border-left: 4px solid var(--cat); }
+.set-note { font-size: 12px; color: var(--sub); line-height: 1.5; }
+.set-status { font-size: 14px; color: var(--text); }
+.set-msg { font-size: 13px; color: var(--accent); min-height: 1em; }
+#btn-settings { padding: 6px 10px; }

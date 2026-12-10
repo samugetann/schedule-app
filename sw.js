@@ -6,7 +6,7 @@
 // GAS など別ドメインへの通信は一切さわらない（データのキャッシュは localStorage 側で行う）。
 
 // ファイル構成を大きく変えたときは、この数字を上げると古いキャッシュが消える
-const CACHE = 'schedule-app-v2';
+const CACHE = 'schedule-app-v3';
 
 // 最初に保存しておくファイル（アプリ本体）。新しいファイルを追加したらここにも足す
 const APP_SHELL = [
@@ -19,7 +19,6 @@ const APP_SHELL = [
   'js/store.js',
   'js/util.js',
   'js/timeline.js',
-  'js/dummy.js',
   'js/tasks.js',
   'js/drag.js',
   'js/later.js',
@@ -28,6 +27,8 @@ const APP_SHELL = [
   'js/routines.js',
   'js/memos.js',
   'js/calendar.js',
+  'js/gcal.js',
+  'js/settings.js',
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/apple-touch-icon.png',

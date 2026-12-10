@@ -1,7 +1,7 @@
 // 「今日」画面：日付ストリップ＋縦タイムライン（ステップ2：見るだけ）
 
 import { CONFIG } from './config.js';
-import { dummyItems } from './dummy.js';
+import { timedEventsFor, alldayEventsFor } from './gcal.js';
 import { store } from './store.js';
 import { esc, catOf, iconFor } from './util.js';
 import { openTaskSheet, toggleTaskDone, getLaterTasks, placeTask } from './tasks.js';
@@ -41,7 +41,7 @@ export function itemsFor(dateStr) {
     .filter((r) => r.time)
     .map((r) => ({ id: `rt_${r.id}`, routine_id: r.id, title: r.name, category: r.category,
       start: `${dateStr}T${r.time}`, duration_min: r.duration_min || CONFIG.defaultDurationMin, done: r.done, source: 'routine' }));
-  return [...dummyItems(dateStr).filter((i) => i.source === 'calendar'), ...routines, ...mine];
+  return [...timedEventsFor(dateStr), ...routines, ...mine];
 }
 
 // ---------- 状態 ----------
@@ -56,6 +56,7 @@ function startOfWeek(d) { return addDays(d, -d.getDay()); } // 日曜始まり
 const strip = document.getElementById('date-strip');
 const monthLabel = document.getElementById('month-label');
 const timelineEl = document.getElementById('timeline');
+const alldayEl = document.getElementById('allday');
 const scrollEl = document.getElementById('screen-today');
 
 // ---------- 日付ストリップ ----------
@@ -136,6 +137,9 @@ function renderTimeline() {
   const totalH = ((dayEndMin() - dayStartMin()) / 60) * H;
   timelineEl.style.height = `${totalH}px`;
   timelineEl.innerHTML = '';
+  // 終日の予定（時間がないのでタイムラインの上に帯で出す）
+  alldayEl.innerHTML = alldayEventsFor(selected)
+    .map((e) => `<span class="allday-chip" style="--cat:${catOf(e.category).color}">${esc(e.title)}</span>`).join('');
   freeBtn.textContent = showFree ? '空き時間を隠す' : '空き時間を表示';
 
   // 時間の目盛り

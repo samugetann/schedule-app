@@ -5,6 +5,7 @@ import { esc, pad, catOf, iconFor, memoTitle } from './util.js';
 import { openMemoSheet } from './memos.js';
 import { itemsFor } from './timeline.js';
 import { routinesForDate } from './routines.js';
+import { alldayEventsFor } from './gcal.js';
 
 const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
 const MONTH_CELL_MAX_LINES = 3; // 月表示の1マスに出す予定名の最大数
@@ -33,10 +34,13 @@ function dayData(date) {
   const entries = [];
   const placed = new Set();
   for (const i of itemsFor(date)) {
-    if (i.source === 'calendar' || i.source === 'routine') continue; // ダミーのカレンダー予定は除外（ステップ9で外す）。ルーティンは下で別に扱う
-    placed.add(i.task_id);
-    entries.push({ kind: 'task', time: i.start.slice(11), title: i.title, color: catOf(i.category).color, done: i.done });
+    if (i.source === 'routine') continue; // ルーティンは下で別に扱う
+    const isCal = i.source === 'calendar'; // Google カレンダーの予定
+    if (!isCal) placed.add(i.task_id);
+    entries.push({ kind: isCal ? 'calendar' : 'task', time: i.start.slice(11), title: i.title, color: catOf(i.category).color, done: i.done });
   }
+  // 終日の予定は時刻の代わりに「終日」と表示し、いちばん上に並べる
+  for (const a of alldayEventsFor(date)) entries.push({ kind: 'calendar', time: '終日', title: a.title, color: catOf(a.category).color, done: false });
   for (const t of store.list('tasks')) {
     const color = catOf(t.category).color;
     if (t.status === 'todo' && t.deadline?.slice(0, 10) === date) {
@@ -46,7 +50,8 @@ function dayData(date) {
       entries.push({ kind: 'completed', time: t.done_at.slice(11), title: t.title, color, done: true });
     }
   }
-  entries.sort((a, b) => a.time.localeCompare(b.time));
+  const sortKey = (e) => (e.time === '終日' ? '' : e.time);
+  entries.sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
   const routines = routinesForDate(date).map((r) => ({ name: r.name, time: r.time, done: r.done, color: catOf(r.category).color }));
   // メモ：タイトルと、本文（週表示では目立たない形で添える）
   const memos = store.list('memos').filter((m) => m.date === date)
@@ -151,7 +156,7 @@ function dayDetail(date, { entries, routines, memos }) {
   const KIND = { task: '', deadline: '締切', completed: '完了' };
   const rows = entries.map((e) => `<div class="dd-row ${e.done ? 'done' : ''}" style="--cat:${e.color}">
       <span class="we-time">${e.time}</span><span class="dd-title">${esc(e.title)}</span>
-      <span class="dd-tag">${e.kind === 'task' ? (e.done ? '✓ 完了' : '未完了') : `${e.kind === 'completed' ? '✓ ' : '⏰ '}${KIND[e.kind]}`}</span></div>`).join('');
+      <span class="dd-tag">${e.kind === 'calendar' ? '' : e.kind === 'task' ? (e.done ? '✓ 完了' : '未完了') : `${e.kind === 'completed' ? '✓ ' : '⏰ '}${KIND[e.kind]}`}</span></div>`).join('');
   const rrows = routines.map((r) => `<div class="dd-row ${r.done ? 'done' : ''}" style="--cat:${r.color}">
       <span class="we-time">${r.time || '—'}</span><span class="dd-title">${esc(r.name)}</span>
       <span class="dd-tag">${r.done ? '✓ 達成' : '○ 未達成'}</span></div>`).join('');

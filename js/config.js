@@ -27,6 +27,11 @@ export const CONFIG = {
   // Nowバーの色
   nowBarColor: '#ff3b30',
 
+  // 自分のメインの Google カレンダー（primary）は、この分類として扱う。
+  // 名前での照合は他のカレンダー用なので、primaryCalendarName は「マイカレンダー」の calendarName と同じにしておく
+  primaryCalendarCategory: 'my',
+  primaryCalendarName: 'マイカレンダー',
+
   // 分類（名前・色・対応する Google カレンダー名）。色はあとで調整してOK
   categories: [
     { id: 'my',       name: 'マイカレンダー', color: '#4285f4', calendarName: 'マイカレンダー' },
