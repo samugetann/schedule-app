@@ -354,3 +354,13 @@ button.rg-cell { cursor: pointer; }
 .rg-count { font-size: 12px; color: var(--sub); }
 .rg-legend { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--sub); flex-wrap: wrap; margin-bottom: 8px; }
 .rg-legend .rg-cell { width: 14px; height: 14px; border-radius: 4px; }
+
+/* ---------- メモのタイトル ---------- */
+.memo-title { font-weight: 700; font-size: 15px; word-break: break-word; }
+.memo-body.sub { margin-top: 4px; font-size: 13px; color: var(--sub); }
+/* 週表示：メモの本文は同じ行に小さく薄く添える */
+.we-note { font-size: 11px; color: var(--sub); }
+.week-entry.memo { border-left-style: dashed; }
+/* 月表示：メモは点線の枠で予定と区別 */
+.mg-line.memo { border-left-style: dashed; color: var(--sub); }
+.memo-row { cursor: pointer; }

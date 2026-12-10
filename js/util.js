@@ -20,4 +20,12 @@ export const catOf = (id) => CONFIG.categories.find((c) => c.id === id) ?? CONFI
 export const iconFor = (title) =>
   (CONFIG.iconRules.find((r) => title.includes(r.keyword)) ?? { icon: CONFIG.defaultIcon }).icon;
 
+// メモのタイトル。タイトルがない古いメモは、本文の1行目を代わりに使う
+export function memoTitle(m) {
+  if (m.title) return m.title;
+  const first = String(m.body ?? '').split('\n')[0].trim();
+  if (!first) return '（無題）';
+  return first.length > 20 ? `${first.slice(0, 20)}…` : first;
+}
+
 export const PRIORITY_LABEL = { high: '高', mid: '中', low: '低' };

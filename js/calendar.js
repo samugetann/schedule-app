@@ -1,7 +1,8 @@
 // 週・月画面：週表示、月表示（1か月ずつ）、日付の詳細、Claude の見通し、提案の履歴
 
 import { store } from './store.js';
-import { esc, pad, catOf, iconFor } from './util.js';
+import { esc, pad, catOf, iconFor, memoTitle } from './util.js';
+import { openMemoSheet } from './memos.js';
 import { itemsFor } from './timeline.js';
 import { routinesForDate } from './routines.js';
 
@@ -47,7 +48,10 @@ function dayData(date) {
   }
   entries.sort((a, b) => a.time.localeCompare(b.time));
   const routines = routinesForDate(date).map((r) => ({ name: r.name, time: r.time, done: r.done, color: catOf(r.category).color }));
-  return { entries, routines };
+  // メモ：タイトルと、本文（週表示では目立たない形で添える）
+  const memos = store.list('memos').filter((m) => m.date === date)
+    .map((m) => ({ id: m.id, title: memoTitle(m), note: m.title ? String(m.body ?? '').replace(/\s+/g, ' ').trim() : '' }));
+  return { entries, routines, memos };
 }
 
 const mark = (e) => (e.kind === 'deadline' ? '⏰' : e.done ? '✓' : '');
@@ -97,13 +101,16 @@ function renderWeek() {
   let html = '';
   for (let i = 0; i < 7; i++) {
     const d = addDays(weekStart, i), s = fmt(d);
-    const { entries, routines } = dayData(s);
+    const { entries, routines, memos } = dayData(s);
     const rt = routines.length ? `<div class="week-entry rt" style="--cat:var(--sub)"><span class="we-title">🔁 ルーティン ${routines.filter((r) => r.done).length}/${routines.length} 達成</span></div>` : '';
+    // メモ：タイトルは予定と同じ見た目、本文は同じ行に小さい薄い文字で添える
+    const mm = memos.map((m) => `<div class="week-entry memo" style="--cat:var(--sub)"><span class="we-time">📓</span>
+      <span class="we-title">${esc(m.title)}${m.note ? `<span class="we-note">　${esc(m.note)}</span>` : ''}</span></div>`).join('');
     html += `<div class="week-day ${s === today ? 'is-today' : ''}" data-date="${s}">
       <div class="week-head"><b>${d.getMonth() + 1}/${d.getDate()}</b><span>${WEEKDAYS[d.getDay()]}</span></div>
-      <div class="week-body">${entries.length || rt
+      <div class="week-body">${entries.length || rt || mm
         ? entries.map((e) => `<div class="week-entry ${e.done ? 'done' : ''}" style="--cat:${e.color}">
-            <span class="we-time">${e.time}</span><span class="we-title">${mark(e)} ${esc(e.title)}</span></div>`).join('') + rt
+            <span class="we-time">${e.time}</span><span class="we-title">${mark(e)} ${esc(e.title)}</span></div>`).join('') + mm + rt
         : '<span class="we-none">予定なし</span>'}</div>
     </div>`;
   }
@@ -119,12 +126,14 @@ function renderMonth() {
   for (let d = 1; d <= days; d++) {
     const s = fmt(new Date(y, mo, d));
     const data = (cache[s] = dayData(s));
-    const shown = data.entries.slice(0, MONTH_CELL_MAX_LINES);
-    const more = data.entries.length - shown.length;
+    // 1マスの行：予定・タスクのあとにメモ（月はタイトルだけ）
+    const lines = [...data.entries.map((e) => ({ ...e, memo: false })), ...data.memos.map((m) => ({ title: m.title, memo: true }))];
+    const shown = lines.slice(0, MONTH_CELL_MAX_LINES);
+    const more = lines.length - shown.length;
     const doneCount = data.routines.filter((r) => r.done).length;
     cells += `<button class="mg-day ${s === today ? 'is-today' : ''} ${s === selectedDay ? 'is-selected' : ''}" data-day="${s}">
       <span class="mg-num">${d}</span>
-      ${shown.map((e) => `<span class="mg-line ${e.done ? 'done' : ''}" style="--cat:${e.color}">${esc(e.title)}</span>`).join('')}
+      ${shown.map((e) => `<span class="mg-line ${e.done ? 'done' : ''} ${e.memo ? 'memo' : ''}" style="--cat:${e.color ?? 'var(--sub)'}">${e.memo ? '📓' : ''}${esc(e.title)}</span>`).join('')}
       ${more > 0 ? `<span class="mg-more">+${more}</span>` : ''}
       ${data.routines.length ? `<span class="mg-rt ${doneCount === data.routines.length ? 'all' : ''}">🔁${doneCount}/${data.routines.length}</span>` : ''}
     </button>`;
@@ -138,7 +147,7 @@ function renderMonth() {
 }
 
 // 選んだ日の詳細：予定、完了したタスク、ルーティンの達成状況
-function dayDetail(date, { entries, routines }) {
+function dayDetail(date, { entries, routines, memos }) {
   const KIND = { task: '', deadline: '締切', completed: '完了' };
   const rows = entries.map((e) => `<div class="dd-row ${e.done ? 'done' : ''}" style="--cat:${e.color}">
       <span class="we-time">${e.time}</span><span class="dd-title">${esc(e.title)}</span>
@@ -146,17 +155,23 @@ function dayDetail(date, { entries, routines }) {
   const rrows = routines.map((r) => `<div class="dd-row ${r.done ? 'done' : ''}" style="--cat:${r.color}">
       <span class="we-time">${r.time || '—'}</span><span class="dd-title">${esc(r.name)}</span>
       <span class="dd-tag">${r.done ? '✓ 達成' : '○ 未達成'}</span></div>`).join('');
+  // メモはタイトルだけ。タップすると編集シートで本文を見られる
+  const mrows = memos.map((m) => `<div class="dd-row memo-row" data-memo="${m.id}" style="--cat:var(--sub)">
+      <span class="we-time">📓</span><span class="dd-title">${esc(m.title)}</span></div>`).join('');
   return `<div class="day-detail">
     <div class="dd-head"><b>${dateLabel(date)}</b><button class="chip" data-open="${date}">この日を開く</button></div>
     ${rows ? `<div class="dd-sec">予定・タスク</div>${rows}` : ''}
+    ${mrows ? `<div class="dd-sec">メモ</div>${mrows}` : ''}
     ${rrows ? `<div class="dd-sec">ルーティン</div>${rrows}` : ''}
-    ${!rows && !rrows ? '<div class="we-none">この日の記録はありません</div>' : ''}
+    ${!rows && !rrows && !mrows ? '<div class="we-none">この日の記録はありません</div>' : ''}
   </div>`;
 }
 
 viewEl.addEventListener('click', (e) => {
   const open = e.target.closest('[data-open]');
   if (open) return gotoDay(open.dataset.open);
+  const memo = e.target.closest('[data-memo]');
+  if (memo) return openMemoSheet(memo.dataset.memo);
   const cell = e.target.closest('.mg-day');
   if (cell) {
     selectedDay = cell.dataset.day;
