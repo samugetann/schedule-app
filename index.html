@@ -12,8 +12,13 @@
   <div id="app">
     <main id="screens">
       <section class="screen" id="screen-today">
-        <h1>今日</h1>
-        <div class="placeholder">タイムラインはステップ2で作ります</div>
+        <div class="today-head">
+          <h1 id="month-label"></h1>
+          <button id="btn-today" class="chip">今日</button>
+          <button id="btn-free" class="chip"></button>
+        </div>
+        <div id="date-strip"></div>
+        <div id="timeline"></div>
       </section>
       <section class="screen" id="screen-tasks">
         <h1>タスク</h1>

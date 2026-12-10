@@ -1,6 +1,7 @@
 // 起動とタブ切り替え
 
 import { CONFIG } from './config.js';
+import { initToday } from './timeline.js';
 
 const tabbar = document.getElementById('tabbar');
 const screens = document.querySelectorAll('.screen');
@@ -42,6 +43,9 @@ try {
   last = localStorage.getItem('schedule-app-last-tab') || 'today';
 } catch (e) {}
 showTab(CONFIG.tabs.some((t) => t.id === last) ? last : 'today');
+
+// 「今日」画面を描画（画面が表示された後でないと自動スクロールできないので、タブ復元の後に呼ぶ）
+initToday();
 
 // 右下の「＋」ボタン（追加フォームはステップ3以降で作る）
 document.getElementById('fab').addEventListener('click', () => {
